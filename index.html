@@ -17,7 +17,8 @@
 :root{color-scheme:dark;--bg:#0b1915;--sea:#0f3a40;--panel:#11241f;--card:#162e28;--ink:#e4f0ea;--soft:#8eaea2;--line:#24423a;--coral:#ff5a3c;--mint:#4fd6a8;--fern:#4fd6a8;--sand:#6f6347}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+.fitn{display:inline-block;white-space:nowrap}
 h1,h2,h3{font-family:"Chakra Petch",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
@@ -583,6 +584,8 @@ const DEST={
 const DIFF={easy:{n:'Easy',lv:-1,r:1,coin:30,xp:30,fm:.72},normal:{n:'Normal',lv:0,r:0,coin:50,xp:50,fm:.88},tough:{n:'Tough',lv:1,r:2,coin:90,xp:85,fm:.8}};
 
 const $=id=>document.getElementById(id);
+// live numbers keep their widest size, so the page doesn't jump up and down as they tick
+function fitT(el,t){if(!el)return;if(el.textContent!==t)el.textContent=t;el.classList.add('fitn');const n=t.length;if(!(+el.dataset.fw>=n)){el.dataset.fw=n;el.style.minWidth=n+'ch'}}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>Math.floor(n).toLocaleString('en-AU');
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -967,9 +970,9 @@ function rollSpecies(odds,pool=BASEK){
 
 /* ---------- rendering ---------- */
 function renderTop(){
-  $('coins').textContent=fmt(S.coins);
-  $('rate').textContent=rate().toFixed(1).replace(/\.0$/,'');
-  $('plevel').textContent=plevel();
+  fitT($('coins'),fmt(S.coins));
+  fitT($('rate'),rate().toFixed(1).replace(/\.0$/,''));
+  fitT($('plevel'),String(plevel()));
   const R=rating().stars,rs=$('rstars');
   if(rs&&rs.dataset.v!=String(R)){rs.dataset.v=R;rs.innerHTML='★'.repeat(R)+`<span class="off">${'★'.repeat(5-R)}</span>`;$('ratingChip').setAttribute('aria-label',`Park rating ${R} of 5 stars`)}
   const tc=$('trophyChip');if(tc&&S.trophy&&tc.hidden){tc.hidden=false;tc.innerHTML=trophySVG()+'Champion'}
@@ -1291,7 +1294,7 @@ function renderDaily(){
   <div class="dchest">${D.chest?`<span>Chest opened. Come back tomorrow to keep your streak going.</span>`:`<span>${all?'All done! Open your chest.':'Claim all three to open the daily chest.'}${bonus?` Streak bonus +${bonus}%.`:''}</span><button class="btn" data-chest ${all?'':'disabled'}>Open chest</button>`}</div>`;
   countDaily();
 }
-function countDaily(){const c=$('dcount');if(!c)return;const z=new Date(Date.now()),m=new Date(z.getFullYear(),z.getMonth(),z.getDate()+1)-z;c.textContent=Math.floor(m/36e5)+'h '+Math.floor(m/6e4)%60+'m'}
+function countDaily(){const c=$('dcount');if(!c)return;const z=new Date(Date.now()),m=new Date(z.getFullYear(),z.getMonth(),z.getDate()+1)-z;fitT(c,Math.floor(m/36e5)+'h '+Math.floor(m/6e4)%60+'m')}
 function openChest(){
   const D=S.daily;if(D.chest||!D.list.every(i=>i.got))return;sfx('win');
   D.streak=D.last===dk(Date.now()-864e5)?D.streak+1:1;D.last=D.day;D.chest=true;festTok(10);
@@ -2584,7 +2587,7 @@ function loop(){
   const r=rate();S.coins+=r;tick++;
   if(ensureDaily())renderDaily();
   const ei=S.daily.list.findIndex(it=>it.k==='earn');
-  if(ei>=0){const it=S.daily.list[ei];if(it.p<it.g){ev('earn',r);const b=$('dp'+ei),t=$('dt'+ei);if(b)b.style.width=it.p/it.g*100+'%';if(t)t.textContent=fmt(it.p)+' / '+fmt(it.g)+' · '+fmt(it.rw)+' coins'}}
+  if(ei>=0){const it=S.daily.list[ei];if(it.p<it.g){ev('earn',r);const b=$('dp'+ei),t=$('dt'+ei);if(b)b.style.width=it.p/it.g*100+'%';if(t)fitT(t,fmt(it.p)+' / '+fmt(it.g)+' · '+fmt(it.rw)+' coins')}}
   if(tick%20===0)countDaily();
   renderTop();
   if(tick%3===0){
@@ -2595,7 +2598,7 @@ function loop(){
   else if(!STORM&&S.started&&Date.now()>=nextStorm)startStorm();
   if(tick%4===0)walkVisitors();
   if(view==='main'&&S.started&&cnt('balloon')>0&&!document.hidden&&Date.now()>=nextBalloon)launchBalloon();
-  if(tick%15===0)renderFest();else if(tick%3===0&&$('fleft')){const F=festNow();if(F.on)$('fleft').textContent=leftTxt(F.end-Date.now());else renderFest()}
+  if(tick%15===0)renderFest();else if(tick%3===0&&$('fleft')){const F=festNow();if(F.on)fitT($('fleft'),leftTxt(F.end-Date.now()));else renderFest()}
   if(tick%5===0){const w=visWanted();if(w!==VIS.length)drawVisitors();updateSky()}
   S.exp.forEach(e=>{if(e&&!e.told&&xLeft(e)===0){e.told=1;const d=S.dinos.find(x=>x.id===e.id);toast(`${d.name} is back from ${DEST[e.dest].n}! Collect it in the Explore tab.`)}});
   if(tab==='explore')renderExplore();
