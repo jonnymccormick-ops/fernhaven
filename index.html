@@ -356,7 +356,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 24px 30px;color:var(--soft);font
 
 <main>
   <section>
-    <div class="islandwrap" id="iwrap"><svg id="grid" viewBox="-350 -110 790 450" role="group" aria-label="Your island"></svg><svg id="vgrid" viewBox="-330 -60 740 430" role="group" aria-label="Volcano Isle"></svg><svg id="sgrid" viewBox="-330 -20 740 430" role="group" aria-label="Coral Lagoon"></svg><div class="balloonL" id="balloonL"></div><div class="isltog" id="isltog"></div><div id="sky"></div><div id="rain"></div><div class="wx" id="wx"></div><div class="zoomctl"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out" disabled>−</button><button id="zfit" aria-label="Show the whole island" disabled>⤢</button></div></div>
+    <div class="islandwrap" id="iwrap"><svg id="grid" viewBox="-350 -110 790 450" role="group" aria-label="Your island"></svg><svg id="vgrid" viewBox="-330 -60 740 430" role="group" aria-label="Volcano Isle"></svg><svg id="sgrid" viewBox="-490 -20 1030 600" role="group" aria-label="Coral Lagoon"></svg><div class="balloonL" id="balloonL"></div><div class="isltog" id="isltog"></div><div id="sky"></div><div id="rain"></div><div class="wx" id="wx"></div><div class="zoomctl"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out" disabled>−</button><button id="zfit" aria-label="Show the whole island" disabled>⤢</button></div></div>
     <div class="alertbar" id="alertBar"></div>
     <div class="fest" id="fest"></div>
     <div class="daily" id="daily"></div>
@@ -568,8 +568,14 @@ const EGGS={
  legend:{n:'Crystal egg',cost:12000,secs:60,odds:[0,0,.45,.5,.05],c:['#bfe6ef','#3f8fb0']},
  mythic:{n:'Starfall egg',cost:50000,secs:90,odds:[0,0,0,.7,.3],c:['#2a1f4a','#d48cff']},
  caldera:{n:'Caldera egg',cost:8000,secs:60,odds:[0,0,.55,.4,.05],c:['#1a1210','#ff7a1a'],vol:1},
+ tidepool:{n:'Tidepool egg',cost:900,secs:25,odds:[0,1,0,0,0],c:['#e8f6d8','#4aa86a'],sea:1,pat:'bub'},
  lagoon:{n:'Lagoon egg',cost:3000,secs:40,odds:[0,.6,.4,0,0],c:['#bff0ec','#1aa0b8'],sea:1},
+ current:{n:'Current egg',cost:5000,secs:45,odds:[0,.4,.4,.2,0],c:['#d4f8f4','#0e9a8a'],sea:1,pat:'swirl',t:'swift'},
+ clam:{n:'Clamshell egg',cost:5000,secs:45,odds:[0,.4,.4,.2,0],c:['#f4e4d8','#c46a7a'],sea:1,pat:'shell',t:'armoured'},
+ fang:{n:'Sharktooth egg',cost:5000,secs:45,odds:[0,.4,.4,.2,0],c:['#2a3a5a','#f4f4ec'],sea:1,pat:'fang',t:'fierce'},
+ coral:{n:'Coral egg',cost:7000,secs:50,odds:[0,0,.7,.3,0],c:['#ffd0c8','#ff5a7a'],sea:1,pat:'coral'},
  abyss:{n:'Abyss egg',cost:15000,secs:75,odds:[0,0,.5,.44,.06],c:['#0e2a4a','#3ad8ff'],sea:1},
+ pearl:{n:'Pearl egg',cost:40000,secs:90,odds:[0,0,0,.75,.25],c:['#f4f0ff','#b8a8e8'],sea:1,pat:'pearl'},
  fest:{n:'Festival egg',cost:0,secs:30,odds:[0,0,.6,.4,0],c:['#ffe7a8','#ff5aa8'],ev:1}
 };
 const TIERRW=[0,300,1500,6000,25000,80000];
@@ -616,7 +622,8 @@ function extras(s){
   if(s.vol&&!(Array.isArray(s.vol.slots)&&s.vol.slots.length===VSLOT.length))s.vol={slots:VSLOT.map((x,i)=>i===0?1:0)};
   const vu=new Set();s.dinos.forEach(d=>{if(d.vs!=null){if(!(s.vol&&s.vol.slots[d.vs]===1&&SP[d.sp]&&SP[d.sp].vol)||vu.has(d.vs))d.vs=null;else vu.add(d.vs)}});
   if(s.raid&&!(s.raid.sp&&SP[s.raid.sp]&&s.raid.max>0))s.raid=null;
-  if(s.sea&&!(Array.isArray(s.sea.slots)&&s.sea.slots.length===SSLOT.length))s.sea={slots:SSLOT.map((x,i)=>i===0?1:0)};
+  if(s.sea&&!(Array.isArray(s.sea.slots)&&s.sea.slots.length&&s.sea.slots.length<=SSLOT.length))s.sea={slots:SSLOT.map((x,i)=>i===0?1:0)};
+  if(s.sea)while(s.sea.slots.length<SSLOT.length)s.sea.slots.push(0);
   const su=new Set();s.dinos.forEach(d=>{if(d.ss!=null){if(!(s.sea&&s.sea.slots[d.ss]===1&&SP[d.sp]&&SP[d.sp].sea)||su.has(d.ss))d.ss=null;else su.add(d.ss)}});
   if(!Array.isArray(s.wa))s.wa=[];
   return s;
@@ -775,9 +782,18 @@ function dinoSVG(id,opt={}){
     badge=`<g transform="translate(104 4)"><circle r="11" fill="#0f1a17" stroke="${P2.col}" stroke-width="2"/>${opt.path==='titan'?`<path d="M0 -6 L6 -3 V2 Q6 6 0 8 Q-6 6 -6 2 V-3Z" fill="${P2.col}"/>`:`<path d="M-5 -6 L-2 6 M0 -7 L3 6 M5 -6 L7 4" stroke="${P2.col}" stroke-width="2.2" stroke-linecap="round"/>`}</g>`}
   return `<svg viewBox="-4 -6 128 106" ${opt.cls?`class="${opt.cls}"`:''} aria-label="${esc(s.n)}">${shadow}${ring}<g ${opt.anim?'class="bob"':''} stroke="#08130f" stroke-width="1.2" stroke-linejoin="round">${back}${body}${front}</g>${spark}${badge}</svg>`;
 }
+function seaEggPat(p,b){
+  if(p==='bub')return [[24,30,5],[42,40,4],[30,52,6],[46,60,3],[20,64,3.5]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${b}" stroke-width="2.4"/>`).join('');
+  if(p==='swirl')return `<path d="M35 50 m-4 0 a4 4 0 1 1 8 0 a8 8 0 1 1 -16 0 a12 12 0 1 1 24 0 a16 16 0 1 1 -32 0" stroke="${b}" stroke-width="2.8" fill="none" stroke-linecap="round" opacity=".8"/>`;
+  if(p==='shell')return `<path d="M35 74 L16 34 M35 74 L25 26 M35 74 L35 22 M35 74 L45 26 M35 74 L54 34" stroke="${b}" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".75"/>`;
+  if(p==='fang')return `<path d="M10 40 l6 9 l6 -9 l6 9 l6 -9 l6 9 l6 -9 l6 9 l6 -9 M10 58 l6 -9 l6 9 l6 -9 l6 9 l6 -9 l6 9 l6 -9 l6 9" stroke="${b}" stroke-width="2.6" fill="none" stroke-linejoin="round"/>`;
+  if(p==='coral')return `<path d="M24 72 q-2 -14 -8 -20 M24 72 q1 -16 -2 -26 M24 72 q4 -12 10 -16 M46 70 q2 -14 8 -20 M46 70 q-1 -16 2 -24 M46 70 q-4 -10 -10 -14" stroke="${b}" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/>`;
+  if(p==='pearl')return [[24,34,5],[44,46,6],[28,60,4.5],[46,66,3.5]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="${b}" stroke-width="1.4"/><circle cx="${x-r*.35}" cy="${y-r*.35}" r="${r*.3}" fill="#fff" opacity=".9"/>`).join('')+`<path d="M35 4C18 4 8 34 8 52" stroke="#fff" stroke-width="2" fill="none" opacity=".5"/>`;
+  return '';
+}
 function eggSVG(kind,crack=0){
   const [a,b]=EGGS[kind].c;
-  return `<svg viewBox="0 0 70 84"><ellipse cx="35" cy="78" rx="20" ry="4" fill="rgba(0,0,0,.15)"/><path d="M35 4C18 4 8 34 8 52c0 16 12 26 27 26s27-10 27-26C62 34 52 4 35 4Z" fill="${a}" stroke="${b}" stroke-width="2"/><path d="M35 4C18 4 8 34 8 52c0 16 12 26 27 26s27-10 27-26C62 34 52 4 35 4Z" fill="url(#vol)"/><ellipse cx="25" cy="24" rx="5" ry="9" fill="#fff" opacity=".18" transform="rotate(20 25 24)"/>${EGGS[kind].sea?`<path d="M12 36 q5.5 -5 11 0 t11 0 t11 0 t11 0 M9 50 q6.5 -5 13 0 t13 0 t13 0 t13 0 M12 64 q5.5 -5 11 0 t11 0 t11 0 t11 0" stroke="${b}" stroke-width="3" fill="none" opacity=".75" stroke-linecap="round"/>`:`<circle cx="24" cy="34" r="5" fill="${b}" opacity=".6"/><circle cx="44" cy="50" r="7" fill="${b}" opacity=".6"/><circle cx="30" cy="62" r="4" fill="${b}" opacity=".6"/>`}${crack?`<path d="M14 40 l8 6 l6 -7 l7 8 l6 -6 l7 7 l9 -5" stroke="#5a4a2a" stroke-width="2" fill="none"/>`:''}</svg>`;
+  return `<svg viewBox="0 0 70 84"><ellipse cx="35" cy="78" rx="20" ry="4" fill="rgba(0,0,0,.15)"/><path d="M35 4C18 4 8 34 8 52c0 16 12 26 27 26s27-10 27-26C62 34 52 4 35 4Z" fill="${a}" stroke="${b}" stroke-width="2"/><path d="M35 4C18 4 8 34 8 52c0 16 12 26 27 26s27-10 27-26C62 34 52 4 35 4Z" fill="url(#vol)"/><ellipse cx="25" cy="24" rx="5" ry="9" fill="#fff" opacity=".18" transform="rotate(20 25 24)"/>${EGGS[kind].sea?seaEggPat(EGGS[kind].pat,b)||`<path d="M12 36 q5.5 -5 11 0 t11 0 t11 0 t11 0 M9 50 q6.5 -5 13 0 t13 0 t13 0 t13 0 M12 64 q5.5 -5 11 0 t11 0 t11 0 t11 0" stroke="${b}" stroke-width="3" fill="none" opacity=".75" stroke-linecap="round"/>`:`<circle cx="24" cy="34" r="5" fill="${b}" opacity=".6"/><circle cx="44" cy="50" r="7" fill="${b}" opacity=".6"/><circle cx="30" cy="62" r="4" fill="${b}" opacity=".6"/>`}${crack?`<path d="M14 40 l8 6 l6 -7 l7 8 l6 -6 l7 7 l9 -5" stroke="#5a4a2a" stroke-width="2" fill="none"/>`:''}</svg>`;
 }
 function bldSVG(t){
   if(t==='empty')return `<svg viewBox="0 0 60 60"><path d="M14 44 l3 -9 l2 9 M19 44 l4 -11 l1 11 M40 22 l2 -8 l2 8 M44 22 l3 -9 l1 9" stroke="#3f7a4a" stroke-width="2" fill="none"/></svg>`;
@@ -945,7 +961,7 @@ function sellAsk(id){
 function sellDino(id){
   const d=S.dinos.find(x=>x.id===id);if(!d||S.dinos.length<=1||isOut(d))return;
   const v=sellVal(d);S.coins+=v;S.dinos=S.dinos.filter(x=>x.id!==id);
-  if(Array.isArray(S.team))S.team=S.team.filter(t=>t!==id);
+  if(Array.isArray(S.team))S.team=S.team.filter(t=>t!==id);if(Array.isArray(S.wteam))S.wteam=S.wteam.filter(t=>t!==id);
   S.sold=(S.sold||0)+1;sfx('coin');save();close();renderAll();toast(`Sold ${d.name} for ${fmt(v)} coins.`);
 }
 const xpNeed=d=>60*d.lvl;
@@ -1179,7 +1195,7 @@ function renderHatch(){
   const free=S.eggs.some(e=>!e);
   $('eggList').innerHTML=Object.entries(EGGS).filter(([k,e])=>!e.ev&&(!e.vol||S.vol)&&(!e.sea||S.sea)).map(([k,e])=>{
     const o=e.odds.map((p,i)=>p?`${RNAME[i+1]} ${Math.round(p*100)}%`:'').filter(Boolean).join(', ');
-    return `<div class="card"><div class="pic">${eggSVG(k)}</div><div><b>${e.n}</b><small>${o}. Incubates in ${e.secs}s.</small></div><button class="btn" data-egg="${k}" ${S.coins<e.cost||!free?'disabled':''}>${fmt(e.cost)}</button></div>`;
+    return `<div class="card"><div class="pic">${eggSVG(k)}</div><div><b>${e.n}</b>${e.sea?' <span class="seatag">Water</span>':''}<small>${e.t?TYPES[e.t]+' water dinos only. ':''}${o}. Incubates in ${e.secs}s.</small></div><button class="btn" data-egg="${k}" ${S.coins<e.cost||!free?'disabled':''}>${fmt(e.cost)}</button></div>`;
   }).join('');
 }
 function dinoCard(d,btns){
@@ -1238,23 +1254,27 @@ function renderDinos(){
   if(lab){labPick=labPick.map(id=>S.dinos.some(d=>d.id===id)?id:null);return renderLab()}
   $('dinoList').innerHTML=S.dinos.length?S.dinos.map(d=>dinoCard(d,`<button class="btn alt" data-view="${d.id}">Visit</button>`)).join(''):'<p class="sub">No dinosaurs yet. Visit the Hatchery.</p>';
 }
-function teamList(){return (S.team||[]).map(id=>S.dinos.find(d=>d.id===id)).filter(d=>d&&!isOut(d))}
+function teamList(k='team'){return (Array.isArray(S[k])?S[k]:[]).map(id=>S.dinos.find(d=>d.id===id)).filter(d=>d&&!isOut(d)&&(k!=='wteam'||SP[d.sp].sea))}
 let bmode='wild';
 function renderBattle(){
   if(!Array.isArray(S.team)){S.team=[...S.dinos].filter(d=>!isOut(d)).sort((x,y)=>pow(y)-pow(x)).slice(0,3).map(d=>d.id)}
   S.team=S.team.filter(id=>S.dinos.some(d=>d.id===id&&!isOut(d))).slice(0,3);
+  if(!Array.isArray(S.wteam))S.wteam=[];
+  S.wteam=S.wteam.filter(id=>S.dinos.some(d=>d.id===id&&!isOut(d)&&SP[d.sp].sea)).slice(0,3);
+  if(!S.wteam.length)S.wteam=S.dinos.filter(d=>SP[d.sp].sea&&!isOut(d)).sort((x,y)=>pow(y)-pow(x)).slice(0,3).map(d=>d.id);
+  const WM=bmode==='sea',TK=WM?'wteam':'team',ph=$('pickHead');if(ph)ph.textContent=WM?'Pick your water team':'Pick your team';
   const RF=ensureRaid(),rOn=RF.on&&S.raid&&!S.raid.done;
   $('modeRow').innerHTML=`<button class="btn${bmode==='wild'?'':' alt'}" data-bmode="wild">Wild battles</button><button class="btn${bmode==='rival'?'':' alt'}" data-bmode="rival">Rival keepers</button><button class="btn${bmode==='raid'?'':' alt'}" data-bmode="raid">Boss raid${rOn?'<span class="dotnew"></span>':''}</button><button class="btn${bmode==='sea'?'':' alt'}" data-bmode="sea">Water arenas</button>`;
   $('diffRow').hidden=bmode!=='wild';renderLadder();if(bmode==='raid')renderRaid();
   $('diffRow').innerHTML=Object.entries(DIFF).map(([k,v])=>`<button class="btn${diff===k?'':' alt'}" data-diff="${k}">${v.n}</button>`).join('');
-  const tm=teamList(),tr=tm.filter(tired),full=tm.length>=3;
-  $('teamBar').innerHTML=S.dinos.length?`<div class="teambar"><div><b>Your team</b> <small style="color:var(--soft)">${tm.length} of 3</small><div class="tpics">${[0,1,2].map(i=>tm[i]?`<span class="tp">${dinoSVG(tm[i].sp,{path:tm[i].path})}${esc(tm[i].name)}</span>`:'<span class="tp empty">Empty</span>').join('')}</div></div><div>${bmode==='wild'?`<button class="btn sun" data-teamgo ${!tm.length||tr.length?'disabled':''}>Start team battle</button>`:`<small style="color:var(--soft)">${bmode==='raid'?'Attack the boss below':bmode==='sea'?'Pick a water arena below':'Pick a rival below'}</small>`}${tr.length?`<small style="display:block;color:var(--soft);margin-top:4px">${esc(tr[0].name)} is resting: ${Math.ceil((tr[0].tired-Date.now())/1000)}s</small>`:''}</div></div>`:'';
-  $('battleList').innerHTML=S.dinos.length?S.dinos.map(d=>{
-    const t=tired(d),inn=S.team.includes(d.id);
+  const tm=teamList(TK),tr=tm.filter(tired),full=tm.length>=3,pool=WM?S.dinos.filter(d=>SP[d.sp].sea):S.dinos;
+  $('teamBar').innerHTML=pool.length?`<div class="teambar"><div><b>${WM?'Your water team':'Your team'}</b> <small style="color:var(--soft)">${tm.length} of 3</small><div class="tpics">${[0,1,2].map(i=>tm[i]?`<span class="tp">${dinoSVG(tm[i].sp,{path:tm[i].path})}${esc(tm[i].name)}</span>`:'<span class="tp empty">Empty</span>').join('')}</div></div><div>${bmode==='wild'?`<button class="btn sun" data-teamgo ${!tm.length||tr.length?'disabled':''}>Start team battle</button>`:`<small style="color:var(--soft)">${bmode==='raid'?'Attack the boss below':bmode==='sea'?'Pick a water arena below':'Pick a rival below'}</small>`}${tr.length?`<small style="display:block;color:var(--soft);margin-top:4px">${esc(tr[0].name)} is resting: ${Math.ceil((tr[0].tired-Date.now())/1000)}s</small>`:''}</div></div>`:'';
+  $('battleList').innerHTML=pool.length?pool.map(d=>{
+    const t=tired(d),inn=S[TK].includes(d.id);
     if(isEsc(d))return dinoCard(d,'<button class="btn alt" disabled>Escaped</button>');
     if(isAway(d))return dinoCard(d,'<button class="btn alt" disabled>Exploring</button>');
     return dinoCard(d,inn?`<button class="btn" data-team="${d.id}">In team ✓</button>`:`<button class="btn alt" data-team="${d.id}" ${full||t?'disabled':''}>${t?Math.ceil((d.tired-Date.now())/1000)+'s':full?'Team full':'Add'}</button>`);
-  }).join(''):'<p class="sub">Hatch a dinosaur first.</p>';
+  }).join(''):WM?`<p class="sub">Only water dinos can battle in the water arenas. ${S.sea?'Hatch a water egg in the Eggs tab to get one.':`Reach park level ${SEA_LV}, sail to Coral Lagoon with the island buttons on the map, then hatch a water egg.`}</p>`:'<p class="sub">Hatch a dinosaur first.</p>';
 }
 const pow=d=>{const s=stats(d);return s.hp+s.atk*3+s.def*2}
 let tab='build';
@@ -1367,10 +1387,11 @@ function renderGuide(){
   <p>Reach <b>park level 10</b> and you can sail to <b>Volcano Isle</b> for 20,000 coins. Switch islands with the buttons at the top left of the map. Volcano Isle has its own dinos, like Cinderhorn, Emberwing and the Mythic Calderon, that only hatch from <b>Caldera eggs</b>. They live in <b>lava habitats</b> on the volcano and earn coins and battle like any other dino. Your first lava habitat is free.</p>
   <h3>15. Coral Lagoon and water dinos</h3>
   <p>Reach <b>park level ${SEA_LV}</b> and you can sail to <b>Coral Lagoon</b> for ${fmt(SEA_COST)} coins. It's a ring of sand around a warm lagoon. Water dinos like ${SEAK.filter(k=>SP[k].r<5).slice(0,4).map(k=>SP[k].n).join(', ')} and the Mythic ${SP.leviadon.n} swim in <b>reef pools</b> there, and your first reef pool is free. They earn coins and battle like any other dino.</p>
-  <table class="gt"><tr><th>Egg</th><th>Cost</th><th>Chances</th></tr>${Object.values(EGGS).filter(e=>e.sea).map(e=>`<tr><td>${e.n}</td><td>${fmt(e.cost)}</td><td>${e.odds.map((p,i)=>p?RNAME[i+1]+' '+Math.round(p*100)+'%':'').filter(Boolean).join(', ')}</td></tr>`).join('')}</table>
+  <table class="gt"><tr><th>Egg</th><th>Cost</th><th>Chances</th></tr>${Object.values(EGGS).filter(e=>e.sea).map(e=>`<tr><td>${e.n}${e.t?' ('+TYPES[e.t]+' only)':''}</td><td>${fmt(e.cost)}</td><td>${e.odds.map((p,i)=>p?RNAME[i+1]+' '+Math.round(p*100)+'%':'').filter(Boolean).join(', ')}</td></tr>`).join('')}</table>
+  <p>Current, Clamshell and Sharktooth eggs only hatch Swift, Armoured or Fierce water dinos, so you can pick the class you want. The Pearl egg is the best chance at the Mythic ${SP.leviadon.n}.</p>
   <p>Once you reach the lagoon, you can also send dinos to the <b>Coral Trench</b> in the Explore tab, where they often find Lagoon eggs.</p>
   <h3>16. Water arenas</h3>
-  <p>In the Battle tab, tap <b>Water arenas</b>. There are six of them, from the Coral Shallows down to The Abyss, and each one is full of wild water dinos. Beat one to open the next. In the water, <b>water dinos hit 25% harder</b>, yours included. The first win in each arena pays coins and a Lagoon or Abyss egg, and beating The Abyss makes you the <b>Deep Champion</b>. Win with your whole team standing for 3 stars.</p>
+  <p>In the Battle tab, tap <b>Water arenas</b>. There are six of them, from the Coral Shallows down to The Abyss, and each one is full of wild water dinos. Beat one to open the next. Only <b>water dinos</b> can battle in the arenas, so you pick a separate water team for them. The first win in each arena pays coins and a water egg, and beating The Abyss makes you the <b>Deep Champion</b>. Win with your whole team standing for 3 stars.</p>
   <p>Back on Fernhaven, you can build an <b>aquarium</b> (on sand) and a <b>water slide</b> for more coins.</p>
   <h3>17. Sound and music</h3>
   <p>Tap the speaker at the top to turn sound effects on or off, and the music note for the music. Each island and battle has its own tune.</p>
@@ -1417,9 +1438,9 @@ function renderBook(){
         :`<div class="spc unk"><b>???</b> <span class="type t-${s.t}">${TYPES[s.t]}</span> ${starsH(s.r)}<div class="pw shadow"><div>${dinoSVG(k)}<small>Not found yet</small></div></div><p>Hatch a Caldera egg for a chance to find it.</p></div>`}).join('')}</div>`}}
   {const sk=SEAK.filter(k=>(!gF.r||gF.r===SP[k].r)&&(!gF.t||SP[k].t===gF.t));
     if(sk.length){const sg=SEAK.filter(k=>F.has(k)).length;
-      out+=`<div class="tier"><h4>Coral Lagoon water dinos</h4><span class="seatag">Coral Lagoon</span><small>${sg} of ${SEAK.length} found · from Lagoon and Abyss eggs, water arena prizes and Coral Trench trips</small></div><div class="spl">${sk.map(k=>{const s=SP[k];
-        return F.has(k)?`<div class="spc"><b>${s.n}</b> <span class="type t-${s.t}">${TYPES[s.t]}</span> ${starsH(s.r)}<div class="pw"><div>${dinoSVG(k)}<small>Hatchling to Adult</small></div><i>›</i><div>${dinoSVG(k,{path:'titan'})}<small>${ALPHA[k].n}<br>Titan</small></div><div>${dinoSVG(k,{path:'hunter'})}<small>${ALPHA[k].n}<br>Hunter</small></div></div><div class="mv">${abilities(k).map(a=>`<span${a.slot==='s'?' class="sig"':''} title="${esc(KIND[a.k][1])}">${esc(a.n)}: ${KIND[a.k][0]}</span>`).join('')}<span title="Water dinos hit 25% harder in water arenas.">Power: Water power</span></div></div>`
-        :`<div class="spc unk"><b>???</b> <span class="type t-${s.t}">${TYPES[s.t]}</span> ${starsH(s.r)}<div class="pw shadow"><div>${dinoSVG(k)}<small>Not found yet</small></div></div><p>Hatch a ${s.r<=3?'Lagoon or Abyss':'Abyss'} egg for a chance to find it.</p></div>`}).join('')}</div>`}}
+      out+=`<div class="tier"><h4>Coral Lagoon water dinos</h4><span class="seatag">Coral Lagoon</span><small>${sg} of ${SEAK.length} found · from water eggs, water arena prizes and Coral Trench trips</small></div><div class="spl">${sk.map(k=>{const s=SP[k];
+        return F.has(k)?`<div class="spc"><b>${s.n}</b> <span class="type t-${s.t}">${TYPES[s.t]}</span> ${starsH(s.r)}<div class="pw"><div>${dinoSVG(k)}<small>Hatchling to Adult</small></div><i>›</i><div>${dinoSVG(k,{path:'titan'})}<small>${ALPHA[k].n}<br>Titan</small></div><div>${dinoSVG(k,{path:'hunter'})}<small>${ALPHA[k].n}<br>Hunter</small></div></div><div class="mv">${abilities(k).map(a=>`<span${a.slot==='s'?' class="sig"':''} title="${esc(KIND[a.k][1])}">${esc(a.n)}: ${KIND[a.k][0]}</span>`).join('')}<span title="Can battle in the water arenas.">Water arenas</span></div></div>`
+        :`<div class="spc unk"><b>???</b> <span class="type t-${s.t}">${TYPES[s.t]}</span> ${starsH(s.r)}<div class="pw shadow"><div>${dinoSVG(k)}<small>Not found yet</small></div></div><p>Hatch a ${Object.values(EGGS).filter(e=>e.sea&&e.odds[s.r-1]>0&&(!e.t||e.t===s.t)).map(e=>e.n.replace(' egg','')).join(', ')} egg for a chance to find it.</p></div>`}).join('')}</div>`}}
   $('spbook').innerHTML=out||'<p>No species match. Try another filter.</p>';
 }
 function claimTier(r){
@@ -1553,7 +1574,7 @@ function levelUp(d,quiet){d.lvl++;d.xp=0;if(d.lvl%100===0){const b=badgeOf(d),g=
 
 function hatch(i){
   const e=S.eggs[i];if(!e||e.ready>Date.now())return;
-  const sp=e.k==='fest'?(Math.random()<1/3?FEST[e.f||'ember'].sp:rollSpecies(EGGS.fest.odds)):e.k==='caldera'?rollSpecies(EGGS.caldera.odds,VOLK):EGGS[e.k].sea?rollSpecies(EGGS[e.k].odds,SEAK):rollSpecies(EGGS[e.k].odds);sfx('hatch');setTimeout(()=>sfx('roar'),450);S.eggs[i]=null;ev('hatch');
+  const sp=e.k==='fest'?(Math.random()<1/3?FEST[e.f||'ember'].sp:rollSpecies(EGGS.fest.odds)):e.k==='caldera'?rollSpecies(EGGS.caldera.odds,VOLK):EGGS[e.k].sea?rollSpecies(EGGS[e.k].odds,SEAK.filter(k=>!EGGS[e.k].t||SP[k].t===EGGS[e.k].t)):rollSpecies(EGGS[e.k].odds);sfx('hatch');setTimeout(()=>sfx('roar'),450);S.eggs[i]=null;ev('hatch');
   const d=newDino(sp),s=SP[sp];
   save();renderAll();
   modal(`<h3 style="text-align:center">It's a ${s.n}!${d.isNew?'<span class="newtag">New in your book</span>':''}</h3><p style="text-align:center;margin:0"><span class="type t-${s.t}">${TYPES[s.t]}</span> ${starsH(s.r)} ${RNAME[s.r]}</p><div class="big">${dinoSVG(sp,{anim:1})}</div><p style="text-align:center">Meet <b>${esc(d.name)}</b>. ${d.vs!=null?'They have moved into a lava habitat on Volcano Isle and started earning coins.':d.ss!=null?'They have splashed into a reef pool in Coral Lagoon and started earning coins.':s.sea?(S.sea?'Every reef pool is full, so they are waiting in the holding pen. Build another reef pool in Coral Lagoon!':`Water dinos swim in reef pools on Coral Lagoon. Reach park level ${SEA_LV} and sail there (island buttons on the map) to give them a home.`):d.tile!=null?'They have moved into a habitat and started earning coins.':s.vol?'Every lava habitat is full, so they are waiting in the holding pen. Build another lava habitat on Volcano Isle!':'All habitats are full, so they are waiting in the holding pen. Build another habitat!'}</p><div class="row" style="justify-content:center"><button class="btn" data-view="${d.id}">Visit</button><button class="btn alt" data-close>Done</button></div>`);
@@ -1588,7 +1609,7 @@ const xCoins=(d,X)=>Math.round((dinoInc(d)*60*X.m*.9+40*X.m)/10)*10;
 function sendX(id){
   const d=S.dinos.find(x=>x.id===id),i=S.exp.findIndex(e=>!e);if(!d||i<0||!xdest||isOut(d)||tired(d))return;
   const X=DEST[xdest];S.exp[i]={id,dest:xdest,ready:Date.now()+X.m*60000};
-  if(Array.isArray(S.team))S.team=S.team.filter(t=>t!==id);
+  if(Array.isArray(S.team))S.team=S.team.filter(t=>t!==id);if(Array.isArray(S.wteam))S.wteam=S.wteam.filter(t=>t!==id);
   ev('explore');xdest=null;save();renderAll();toast(`${d.name} set off for ${X.n}. Back in ${X.m} minutes.`);
 }
 function collectX(i){
@@ -1914,7 +1935,7 @@ function renderLadder(){
     `<button class="btn${st?' alt':' sun'}" data-rival="${i}" ${!op||busy?'disabled':''}>${!op?'Locked':st===3?'Replay':st?'Try for 3 ★':'Battle'}</button></div>`}).join('');
 }
 function startTeamBattle(rv=null,raid=false,wa=null){
-  const team=teamList();if(!team.length||team.some(tired))return;
+  const team=wa!=null?teamList('wteam'):teamList();if(!team.length||team.some(tired))return;
   if(wa!=null&&!(ARENAS[wa]&&waOpen(wa)))return;
   if(raid){ensureRaid();if(!S.raid||S.raid.done||!festNow().on)return}
   if(rv!=null&&!rivalOpen(rv))return;
@@ -1932,7 +1953,7 @@ function startTeamBattle(rv=null,raid=false,wa=null){
   const fh=(F)=>`<div class="fighter ${F.side==='m'?'me':'foe'}" id="F${F.side}${F.i}">${dinoSVG(F.sp,{anim:1,path:F.path})}</div>`;
   modal(`<h3>${raid?'Boss raid: '+esc(foes[0].name):wa!=null?'Water arena: '+esc(ARENAS[wa].n):rv!=null?'Rival battle: '+esc(RIVALS[rv][0]):'Team battle!'}</h3><div class="teams"><div id="tmm"></div><div id="tmf"></div></div>
   <div class="arena" id="arena"${AB?` style="background:${AB.bg}"`:''}>${AB?AB.svg:`<svg class="abg" viewBox="0 0 400 240" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="200" cy="150" r="34" fill="#ffb07a"/><circle cx="200" cy="150" r="60" fill="#ff9a6a" opacity=".2"/><polygon points="0,170 40,120 80,150 130,95 175,150 230,110 280,150 330,100 400,160 400,240 0,240" fill="#3a2f48"/><polygon points="0,185 60,160 120,178 190,150 260,176 330,155 400,180 400,240 0,240" fill="#1c3326"/><g fill="#13261b">${[30,85,300,360].map((x,i)=>`<path d="M${x} 190 q3 -30 ${i%2?-6:6} -52 l3 0 q-${i%2?-1:5} 26 -1 52Z"/><path d="M${x+(i%2?-6:6)} 140 q-22 -6 -30 10 q14 -14 30 -8 q-12 -18 -30 -14 q20 0 30 10 q4 -20 24 -22 q-16 10 -22 22 q22 -10 34 4 q-20 -10 -34 0Z"/>`).join('')}</g><rect x="0" y="196" width="400" height="44" fill="#26502f"/><rect x="0" y="196" width="400" height="44" fill="url(#vol)"/><ellipse cx="100" cy="222" rx="74" ry="12" fill="#3b7a44"/><ellipse cx="300" cy="222" rx="74" ry="12" fill="#3b7a44"/><ellipse cx="100" cy="222" rx="74" ry="12" fill="url(#vol)"/><ellipse cx="300" cy="222" rx="74" ry="12" fill="url(#vol)"/></svg>`}${battle.m.map(fh).join('')}${battle.f.map(fh).join('')}</div>
-  ${AB?'<p class="wpow"><b>Water power:</b> water dinos hit 25% harder in this arena.</p>':''}<div class="log" id="blog"></div><div class="moves" id="moves"></div><p class="hold">Tap a move to use it. Hold a move to see a preview.</p>`);
+  ${AB?'<p class="wpow">Water dinos only in the water arenas.</p>':''}<div class="log" id="blog"></div><div class="moves" id="moves"></div><p class="hold">Tap a move to use it. Hold a move to see a preview.</p>`);
   layout();renderTeams();renderMoves();
   if(raid){sfx('roar');$('blog').textContent=`The ground shakes. The ${foes[0].name} is here! ${battle.m[0].name} goes first. Every bit of damage counts.`;return}
   if(wa!=null){$('blog').textContent=`${ARENAS[wa].n}: a wild team of water dinos swims up! ${battle.m[0].name} goes first. Pick a move.`;return}
@@ -2160,7 +2181,7 @@ document.addEventListener('click',e=>{
   if(ds.fuse!=null)return fuseAsk();
   if(ds.fusego!=null)return fuse();
   if(ds.ft!=null){gF.t=ds.ft;return renderBook()}
-  if(ds.team){const id=+ds.team;if(!Array.isArray(S.team))S.team=[];const i=S.team.indexOf(id);if(i>=0)S.team.splice(i,1);else if(S.team.length<3)S.team.push(id);save();return renderBattle()}
+  if(ds.team){const id=+ds.team,K=bmode==='sea'?'wteam':'team',d=S.dinos.find(x=>x.id===id);if(!d||(K==='wteam'&&!SP[d.sp].sea))return;if(!Array.isArray(S[K]))S[K]=[];const i=S[K].indexOf(id);if(i>=0)S[K].splice(i,1);else if(S[K].length<3)S[K].push(id);save();return renderBattle()}
   if(ds.teamgo!=null)return startTeamBattle();
   if(ds.raid!=null)return startTeamBattle(null,true);
   if(ds.snd!=null){S.snd=S.snd===0?1:0;renderSnd();save();if(S.snd)sfx('coin');return}
@@ -2367,7 +2388,7 @@ function setView(v){
   $('grid').style.display=v==='main'?'block':'none';$('vgrid').style.display=v==='vol'?'block':'none';$('sgrid').style.display=v==='sea'?'block':'none';
   const zc=document.querySelector('.zoomctl');if(zc)zc.style.display=v==='main'?'':'none';
   if(v==='vol'){$('balloonL').innerHTML='';renderVolcano();$('hint').textContent='Volcano Isle: tap a glowing ring to build a lava habitat. Volcano dinos hatch from Caldera eggs in the Eggs tab.'}
-  else if(v==='sea'){$('balloonL').innerHTML='';renderLagoon();$('hint').textContent='Coral Lagoon: tap a glowing ring to build a reef pool. Water dinos hatch from Lagoon and Abyss eggs in the Eggs tab.'}
+  else if(v==='sea'){$('balloonL').innerHTML='';renderLagoon();$('hint').textContent='Coral Lagoon: tap a glowing ring to build a reef pool. Water dinos hatch from water eggs in the Eggs tab.'}
   else{renderGrid();$('hint').textContent='Tap a habitat to visit your dinosaur. Open Build to add more to your island.'}
   $('iwrap').classList.toggle('paintmode',buildSel==='path'&&v==='main');
   renderIslTog();musMood(isleMood());
@@ -2438,8 +2459,9 @@ function renderVolcano(){
 }
 
 /* ---------- Coral Lagoon: a water island with its own water dinos ---------- */
-const SMAP=['...####...','..##~~##..','.##~~~~##.','.#~~~~~~#.','##~~~~~~##','.#~~~~~~#.','.##~~~~##.','..##~~##..','...####...'];
-const SSLOT=[[4,1],[6,2],[2,3],[7,4],[2,5],[6,6],[4,7],[3,2]];
+// the lagoon grew in December 2026: the first 8 pools keep their places, so saved pools stay put
+const SMAP=['...########....','..##~~~~~~##...','.#~~~~~~~~~~#..','##~~~~~~~~~~##.','#~~~~~~~~~~~~#.','#~~~~~~~~~~~~#.','#~~~~~~~~~~~~#.','#~~~~~~~~~~~~#.','#~~~~~~~~~~~~#.','.#~~~~~~~~~~#..','.##~~~~~~~~##..','..###~~~~###...','....######.....'];
+const SSLOT=[[4,1],[6,2],[2,3],[7,4],[2,5],[6,6],[4,7],[3,2],[8,1],[10,3],[12,6],[9,6],[11,9],[7,10],[4,9],[2,7]];
 const SROCK={'4,4':1,'5,4':1,'4,5':1,'5,5':1};
 const SEA_LV=8,SEA_COST=15000;
 const sTile=(c,r)=>r>=0&&r<SMAP.length&&c>=0&&c<SMAP[r].length?SMAP[r][c]:'.';
@@ -2448,7 +2470,7 @@ function sfree(){if(!S.sea)return -1;return S.sea.slots.findIndex((x,i)=>x===1&&
 const scost=()=>3000+1500*Math.max(0,(S.sea?S.sea.slots.filter(x=>x===1).length:1)-1);
 function seaUnlockAsk(){
   const lv=plevel(),ok=lv>=SEA_LV;
-  modal(`<h3>Sail to Coral Lagoon?</h3><div class="big" style="max-width:260px">${dinoSVG('mosa',{anim:1})}</div><p>A ring of sand around a warm, clear lagoon, full of <b>water dinos</b> that hatch from <b>Lagoon eggs</b> and <b>Abyss eggs</b>. They swim in <b>reef pools</b>, and your first reef pool is free.</p>${ok?`<p>The boat trip costs <b>${fmt(SEA_COST)} coins</b>.</p>`:`<p>You need to reach <b>park level ${SEA_LV}</b> first. You're level ${lv} now. You can still battle in the <b>water arenas</b> in the Battle tab.</p>`}<div class="row"><button class="btn sun" data-sunlock ${!ok||S.coins<SEA_COST?'disabled':''}>${ok?'Sail there ('+fmt(SEA_COST)+')':'Locked'}</button><button class="btn alt" data-close>Not yet</button></div>`);
+  modal(`<h3>Sail to Coral Lagoon?</h3><div class="big" style="max-width:260px">${dinoSVG('mosa',{anim:1})}</div><p>A ring of sand around a warm, clear lagoon, full of <b>water dinos</b> that hatch from <b>${Object.values(EGGS).filter(e=>e.sea).length} kinds of water egg</b>. They swim in <b>reef pools</b>, and your first reef pool is free.</p>${ok?`<p>The boat trip costs <b>${fmt(SEA_COST)} coins</b>.</p>`:`<p>You need to reach <b>park level ${SEA_LV}</b> first. You're level ${lv} now. You can still battle in the <b>water arenas</b> in the Battle tab.</p>`}<div class="row"><button class="btn sun" data-sunlock ${!ok||S.coins<SEA_COST?'disabled':''}>${ok?'Sail there ('+fmt(SEA_COST)+')':'Locked'}</button><button class="btn alt" data-close>Not yet</button></div>`);
 }
 function seaUnlock(){
   if(S.sea||plevel()<SEA_LV||S.coins<SEA_COST)return;S.coins-=SEA_COST;S.sea={slots:SSLOT.map((x,i)=>i===0?1:0)};
@@ -2466,7 +2488,7 @@ function seaClick(i){
   if(S.sea.slots[i]!==1){const c=scost();return modal(`<h3>Build a reef pool?</h3><p>Water dinos need a reef pool: a deep, netted pool of warm lagoon water with coral to explore. It holds one dino.</p><div class="row"><button class="btn sun" data-sbuild="${i}" ${S.coins<c?'disabled':''}>Build (${fmt(c)})</button><button class="btn alt" data-close>Not now</button></div>`)}
   const d=sDino(i);if(d)return viewDino(d.id);
   const pen=S.dinos.filter(x=>SP[x.sp].sea&&x.ss==null);
-  modal(`<h3>Empty reef pool</h3><p>${pen.length?'Move a water dino in here:':'Buy a <b>Lagoon egg</b> in the Eggs tab, or win one in the water arenas. The dino that hatches will swim in here.'}</p><div class="list">${pen.map(x=>dinoCard(x,`<button class="btn" data-smove="${x.id}" data-sslot="${i}">Move in</button>`)).join('')}</div><div class="row" style="margin-top:12px"><button class="btn" data-close>Close</button></div>`);
+  modal(`<h3>Empty reef pool</h3><p>${pen.length?'Move a water dino in here:':'Buy a <b>water egg</b> in the Eggs tab, or win one in the water arenas. The dino that hatches will swim in here.'}</p><div class="list">${pen.map(x=>dinoCard(x,`<button class="btn" data-smove="${x.id}" data-sslot="${i}">Move in</button>`)).join('')}</div><div class="row" style="margin-top:12px"><button class="btn" data-close>Close</button></div>`);
 }
 function coral(x,y,k=1,col='#ff7a8a'){return `<path d="M${x} ${y} q-2 -8 -7 -12 M${x} ${y} q1 -10 -1 -16 M${x} ${y} q3 -7 8 -11 M${x-4} ${y-8} q-4 -2 -6 -6 M${x+4} ${y-7} q3 -3 3 -7" stroke="${col}" stroke-width="${(2.6*k).toFixed(1)}" fill="none" stroke-linecap="round"/>`}
 const shellS=(x,y)=>`<path d="M${x-4} ${y} q4 -9 8 0Z" fill="#ffd8c8" stroke="#c48a7a" stroke-width=".8"/>`;
@@ -2475,8 +2497,8 @@ function renderLagoon(){
   const g=$('sgrid');if(!g||!S.sea)return;
   const isL=(c,r)=>sTile(c,r)!=='.';
   let sea=`<rect x="-700" y="-500" width="1800" height="1400" fill="#0c4a5a"/><rect x="-700" y="-500" width="1800" height="1400" fill="url(#waves)" opacity=".8"/>`;
-  for(let r=-2;r<=SMAP.length+1;r++)for(let c=-2;c<=11;c++){if(isL(c,r))continue;let near=0;for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++)if(isL(c+dc,r+dr))near=1;if(near){const [x,y]=iso(c,r);sea+=`<polygon points="${dia(x,y+SH,1.02)}" fill="#5fe0d8" opacity=".16"/>`}}
-  sea+=`<g><path d="M-8 0 Q-2 -16 8 -18 Q4 -8 8 0Z" fill="#1e3a4a" stroke="#08130f" stroke-width=".8"/><path d="M-13 1 q13 -4 26 0" stroke="#bff4ff" stroke-width="1.4" fill="none" opacity=".7"/><animateMotion dur="30s" repeatCount="indefinite" path="M-356 204 A380 200 0 1 0 404 204 A380 200 0 1 0 -356 204Z"/></g>`;
+  for(let r=-2;r<=SMAP.length+1;r++)for(let c=-2;c<=SMAP[0].length+1;c++){if(isL(c,r))continue;let near=0;for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++)if(isL(c+dc,r+dr))near=1;if(near){const [x,y]=iso(c,r);sea+=`<polygon points="${dia(x,y+SH,1.02)}" fill="#5fe0d8" opacity=".16"/>`}}
+  sea+=`<g><path d="M-8 0 Q-2 -16 8 -18 Q4 -8 8 0Z" fill="#1e3a4a" stroke="#08130f" stroke-width=".8"/><path d="M-13 1 q13 -4 26 0" stroke="#bff4ff" stroke-width="1.4" fill="none" opacity=".7"/><animateMotion dur="30s" repeatCount="indefinite" path="M-516 300 A540 300 0 1 0 564 300 A540 300 0 1 0 -516 300Z"/></g>`;
   const cells=[];for(let r=0;r<SMAP.length;r++)for(let c=0;c<SMAP[r].length;c++)if(isL(c,r))cells.push([c,r]);
   cells.sort((a,b)=>(a[0]+a[1])-(b[0]+b[1])||a[0]-b[0]);
   let ground='',fore='';
@@ -2494,7 +2516,7 @@ function renderLagoon(){
     ground+=`<polygon points="${dia(x,y,1.01)}" fill="${['#d8bd86','#dcc28c','#d2b67e'][Math.floor(h2*3)]}"/>`;
     let dec='';
     if(h<.24)dec=palm(x+(h2-.5)*20,y+4,.8,h2<.5?-1:1);else if(h<.42)dec=shellS(x-10,y+4)+shellS(x+8,y-2);else if(h<.52)dec=`<g fill="#ff8a3a" stroke="#08130f" stroke-width=".6">${star(x+6,y+2,5)}</g>`;else if(h<.6)dec=rock(x-6,y+4,.6);
-    if(c+r>=10)fore+=dec;else ground+=dec;
+    if(sTile(c+1,r)==='.'||sTile(c,r+1)==='.')fore+=dec;else ground+=dec;
   }
   const [cx,cy]=iso(4.5,4.5);
   const isle=`<ellipse cx="${cx}" cy="${cy+18}" rx="74" ry="22" fill="#7ff0e8" opacity=".22"/>
@@ -2514,22 +2536,22 @@ function renderLagoon(){
     if(d)o+=`<text class="tagt tag" x="${x}" y="${y+30}">${esc(d.name)}${isAway(d)?' · exploring':tired(d)?' · resting':''}</text>`;
     return o};
   const back=SSLOT.map((q,i)=>q[0]+q[1]<9?slot(i):'').join(''),front=SSLOT.map((q,i)=>q[0]+q[1]>=9?slot(i):'').join('');
-  const [jx,jy]=iso(4.5,8.5);
+  const [jx,jy]=iso(6.5,12.5);
   let jetty=`<polygon points="${P([[jx+6,jy-3],[jx+18,jy+3],[jx-46,jy+35],[jx-58,jy+29]])}" fill="#9a6a3a" stroke="#4e331d" stroke-width="1"/>`;
   for(let n=1;n<5;n++)jetty+=`<path d="M${jx+6-n*13} ${jy-3+n*6.5} l12 6" stroke="#4e331d" stroke-width="1"/>`;
   jetty+=`<rect x="${jx-60}" y="${jy+29}" width="3" height="10" fill="#4e331d"/><rect x="${jx-48}" y="${jy+35}" width="3" height="10" fill="#4e331d"/><path d="M${jx-38} ${jy+52} q22 10 44 0 l-6 8 q-16 6 -32 0Z" fill="#ff7a3a" stroke="#08130f" stroke-width="1"/><path d="M${jx-16} ${jy+52} v-22 l14 16Z" fill="#f2f0e8" stroke="#08130f" stroke-width=".8"/>`;
-  const fish=fishJ(...iso(5,2.4),0,'#ffd84a')+fishJ(...iso(3,5.6),2.6,'#ff8ac8')+fishJ(...iso(10.6,2),4.4,'#bff4ff')+fishJ(...iso(-1.2,6),1.4,'#ffd84a');
+  const fish=fishJ(...iso(5,2.4),0,'#ffd84a')+fishJ(...iso(3,5.6),2.6,'#ff8ac8')+fishJ(...iso(10.6,2),4.4,'#bff4ff')+fishJ(...iso(-1.2,6),1.4,'#ffd84a')+fishJ(...iso(8,7.6),3.4,'#ff7a5a')+fishJ(...iso(15.4,6),5.6,'#bff4ff');
   g.innerHTML=`<g>${sea}</g>${ground}${back}${isle}${front}${fore}${jetty}${fish}`;
 }
 
 /* ---------- water arenas: six watery battle grounds ---------- */
 const ARENAS=[
  {n:'Coral Shallows',d:'Warm, clear water over a sandbar.',lv:3,r:[2],fm:.74,rw:500,egg:'lagoon'},
- {n:'Kelp Forest',d:'Tall, swaying kelp with plenty of places to hide.',lv:6,r:[2,2],fm:.78,rw:1200,egg:'lagoon'},
- {n:'Shipwreck Bay',d:'An old shipwreck at sunset.',lv:10,r:[3,2],fm:.82,rw:2500,egg:'lagoon'},
+ {n:'Kelp Forest',d:'Tall, swaying kelp with plenty of places to hide.',lv:6,r:[2,2],fm:.78,rw:1200,egg:'current'},
+ {n:'Shipwreck Bay',d:'An old shipwreck at sunset.',lv:10,r:[3,2],fm:.82,rw:2500,egg:'coral'},
  {n:'Whirlpool Reef',d:'A giant whirlpool spins in the middle.',lv:15,r:[3,3,2],fm:.86,rw:5000,egg:'abyss'},
  {n:'Moonlit Lagoon',d:'A still lagoon under the moon.',lv:22,r:[4,3,3],fm:.9,rw:9000,egg:'abyss'},
- {n:'The Abyss',d:'The deepest, darkest water, lit by glowing creatures.',lv:32,r:[5,4,4],fm:.95,rw:20000,egg:'abyss'}
+ {n:'The Abyss',d:'The deepest, darkest water, lit by glowing creatures.',lv:32,r:[5,4,4],fm:.95,rw:20000,egg:'pearl'}
 ];
 const waOpen=i=>i===0||((S.wa||[])[i-1]||0)>0;
 function waTeam(i){const A=ARENAS[i],rn=seeded('fernhaven-arena-'+i);
@@ -2574,8 +2596,8 @@ function arenaArt(i){
 }
 function renderArenas(el){
   if(!Array.isArray(S.wa))S.wa=[];
-  const tot=S.wa.reduce((a,x)=>a+(x||0),0),tm=teamList(),busy=!tm.length||tm.some(tired);
-  el.innerHTML=`<div class="ladhead"><span>Six water arenas full of wild water dinos. <b>Water dinos hit 25% harder</b> in the water, so bring yours if you have them! Beat an arena to open the next.</span><b class="rstars">★ ${tot} of ${ARENAS.length*3}</b></div>`+
+  const tot=S.wa.reduce((a,x)=>a+(x||0),0),tm=teamList('wteam'),busy=!tm.length||tm.some(tired);
+  el.innerHTML=`<div class="ladhead"><span>Six water arenas full of wild water dinos. <b>Only water dinos can battle here</b>, so pick your water team below. Beat an arena to open the next.</span><b class="rstars">★ ${tot} of ${ARENAS.length*3}</b></div>`+
   (S.deep?`<div class="rival" style="border-color:#3ad8e0"><div class="num trophy">${trophySVG()}</div><div><b>Deep Champion</b><small>You beat The Abyss!</small></div><span></span></div>`:'')+
   ARENAS.map((A,i)=>{const op=waOpen(i),st=S.wa[i]||0,T=waTeam(i),art=arenaArt(i);
     return `<div class="rival${op?'':' lock'}"><div class="wthumb" style="background:${art.bg}">${art.svg}</div><div><b>${esc(A.n)}</b> <span class="rstars">${'★'.repeat(st)}<span class="off">${'★'.repeat(3-st)}</span></span><small>${esc(A.d)} ${T.length>1?T.length+' water dinos up to level '+T[0].lvl:'1 water dino at level '+T[0].lvl}. ${st?'Replays pay a little.':`First win: ${fmt(A.rw)} coins and a ${EGGS[A.egg].n}${i===ARENAS.length-1?', plus 25,000 coins':''}.`}</small><div class="rpics">${op?T.map(f=>dinoSVG(f.sp,{path:f.path})).join(''):''}</div></div>`+
